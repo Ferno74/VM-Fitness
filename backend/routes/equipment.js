@@ -24,7 +24,19 @@ router.get('/:id', async (req, res) => {
 
 router.post('/', protect, adminOnly, async (req, res) => {
   try {
-    res.status(201).json(await Equipment.create(req.body));
+    const { name, description, youtubeUrl, category, muscles, imageUrl } = req.body;
+    if (!name || !description || !youtubeUrl || !category) {
+      return res.status(400).json({ message: 'name, description, youtubeUrl, and category are required' });
+    }
+    const created = await Equipment.create({
+      name,
+      description,
+      youtubeUrl,
+      category,
+      muscles: Array.isArray(muscles) ? muscles : [],
+      imageUrl,
+    });
+    res.status(201).json(created);
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
   }
@@ -41,6 +53,16 @@ router.get('/:id/qr', protect, adminOnly, async (req, res) => {
     res.json({ qrDataUrl });
   } catch (error) {
     res.status(500).json({ message: 'Error generating QR code' });
+  }
+});
+
+router.delete('/:id', protect, adminOnly, async (req, res) => {
+  try {
+    const equipment = await Equipment.findByIdAndDelete(req.params.id);
+    if (!equipment) return res.status(404).json({ message: 'Equipment not found' });
+    res.json({ message: 'Equipment removed' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
   }
 });
 

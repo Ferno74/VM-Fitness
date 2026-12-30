@@ -38,12 +38,18 @@ router.get('/', protect, adminOnly, async (req, res) => {
   }
 });
 
+const ALLOWED_STATUSES = ['unread', 'read', 'replied'];
+
 router.patch('/:id/status', protect, adminOnly, async (req, res) => {
   try {
+    const { status } = req.body;
+    if (!ALLOWED_STATUSES.includes(status)) {
+      return res.status(400).json({ message: 'Invalid status. Allowed values: unread, read, replied' });
+    }
     const message = await ContactMessage.findById(req.params.id);
     if (!message) return res.status(404).json({ message: 'Not found' });
-    
-    message.status = req.body.status;
+
+    message.status = status;
     await message.save();
     res.json(message);
   } catch (error) {

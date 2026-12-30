@@ -25,6 +25,7 @@ const userSchema = new mongoose.Schema({
   },
   role: { type: String, enum: ['member', 'admin'], default: 'member' },
   membershipStatus: { type: String, enum: ['free', 'active', 'expired'], default: 'free' },
+  membershipType: { type: String, enum: ['basic', 'pro', 'elite'] },
   membershipExpiry: { type: Date },
 }, { timestamps: true });
 
